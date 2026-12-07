@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { ChevronRight, Download, FileCheck2, FileSignature, FolderInput, FolderOpen, FolderPlus, House, LayoutGrid, List, Lock, PencilLine, Trash2, Upload } from "lucide-react"
+import { ChevronDown, ChevronRight, Download, FileCheck2, FileSignature, FolderInput, FolderOpen, FolderPlus, House, LayoutGrid, List, Lock, PencilLine, Trash2, Upload } from "lucide-react"
 import RowActionsMenu from "../RowActionsMenu"
 import { EmptyState } from "../page"
 import { Badge } from "../ui/badge"
@@ -57,6 +57,7 @@ export default function FolderExplorer({ items, onChange, onDownload, onReview, 
   const [expanded, setExpanded] = useState(() => new Set(home ? [home.id] : []))
   const [modal, setModal] = useState(null) // { kind: 'folder'|'upload'|'rename'|'move'|'delete', targetId, nodeId }
   const [layout, setLayout] = useState("list") // 'list' | 'grid'
+  const [treeOpen, setTreeOpen] = useState(false) // phones & tablets: folder tree shown on demand
   const [toast, setToast] = useState("")
   const notify = (m) => {
     setToast(m)
@@ -75,6 +76,7 @@ export default function FolderExplorer({ items, onChange, onDownload, onReview, 
   const defaultTarget = () => (currentId && canEdit(currentId) ? currentId : home?.id ?? null)
   const open = (id) => {
     setCurrentId(id)
+    setTreeOpen(false)
     if (id) setExpanded((s) => new Set([...s, id, ...(findPath(view, id) || []).map((f) => f.id)]))
   }
   const toggle = (id) =>
@@ -140,15 +142,31 @@ export default function FolderExplorer({ items, onChange, onDownload, onReview, 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)]">
       {/* Left: folder tree */}
-      <nav aria-label="Folder tree" className="border-b bg-subtle/50 p-2 lg:border-b-0 lg:border-r">
-        <div className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Folders</div>
-        <FolderTree items={view} currentId={currentId} expanded={expanded} onToggle={toggle} onOpen={open} />
-      </nav>
+      <div className="border-b bg-subtle/50 lg:border-b-0 lg:border-r">
+        {/* Phones & tablets: tree opens from this button */}
+        <button
+          type="button"
+          onClick={() => setTreeOpen((o) => !o)}
+          aria-expanded={treeOpen}
+          aria-controls="folder-tree"
+          className="flex h-12 w-full items-center gap-2.5 px-4 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:hidden"
+        >
+          <FolderOpen className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">
+            Folders <span className="font-normal text-muted-foreground">· {current ? current.name : "All folders"}</span>
+          </span>
+          <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", treeOpen && "rotate-180")} aria-hidden="true" />
+        </button>
+        <nav id="folder-tree" aria-label="Folder tree" className={cn("p-2 lg:block", treeOpen ? "block border-t lg:border-t-0" : "hidden")}>
+          <div className="hidden px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground lg:block">Folders</div>
+          <FolderTree items={view} currentId={currentId} expanded={expanded} onToggle={toggle} onOpen={open} />
+        </nav>
+      </div>
 
       {/* Right: toolbar + contents */}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 sm:px-4">
-          <nav aria-label="Folder path" className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5 text-sm">
+          <nav aria-label="Folder path" className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-0.5 text-sm sm:basis-auto">
             <button type="button" onClick={() => open(null)} className={crumb(!currentId)}>
               <House className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
               All folders
@@ -262,12 +280,12 @@ export default function FolderExplorer({ items, onChange, onDownload, onReview, 
             })}
           </ul>
         ) : (
-          <Table className="min-w-[520px]" aria-label={current ? `Contents of ${current.name}` : "Top level"}>
+          <Table aria-label={current ? `Contents of ${current.name}` : "Top level"}>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead className="w-28">Type</TableHead>
-                <TableHead className="w-28">Size</TableHead>
+                <TableHead className="hidden w-28 sm:table-cell">Type</TableHead>
+                <TableHead className="hidden w-28 sm:table-cell">Size</TableHead>
                 <TableHead className="w-12">
                   <span className="sr-only">Actions</span>
                 </TableHead>
@@ -278,12 +296,12 @@ export default function FolderExplorer({ items, onChange, onDownload, onReview, 
                 const c = n.type === "folder" ? countItems(n.children) : null
                 return (
                   <TableRow key={n.id} onDoubleClick={() => n.type === "folder" && open(n.id)}>
-                    <TableCell className="py-2">
+                    <TableCell className="max-w-0 py-2 sm:max-w-none">
                       {n.type === "folder" ? (
                         <button
                           type="button"
                           onClick={() => open(n.id)}
-                          className="group/name flex min-w-0 items-center gap-2.5 text-left font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                          className="group/name flex min-w-0 max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 text-left font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           <FolderGlyph locked={n.locked} />
                           <span className="truncate underline-offset-4 group-hover/name:underline">{n.name}</span>
@@ -309,9 +327,13 @@ export default function FolderExplorer({ items, onChange, onDownload, onReview, 
                           <ActionBadge action={n.action} />
                         </span>
                       )}
+                      {/* phones: type and size under the name */}
+                      <span className="mt-0.5 block pl-[26px] text-xs text-muted-foreground sm:hidden">
+                        {n.type === "folder" ? itemsLabel(c) : `${fileKind(n.name)} · ${fileSize(n.size)}`}
+                      </span>
                     </TableCell>
-                    <TableCell className="py-2 text-muted-foreground">{n.type === "folder" ? "Folder" : fileKind(n.name)}</TableCell>
-                    <TableCell className="py-2 tabular-nums text-muted-foreground">{n.type === "folder" ? itemsLabel(c) : fileSize(n.size)}</TableCell>
+                    <TableCell className="hidden py-2 text-muted-foreground sm:table-cell">{n.type === "folder" ? "Folder" : fileKind(n.name)}</TableCell>
+                    <TableCell className="hidden py-2 tabular-nums text-muted-foreground sm:table-cell">{n.type === "folder" ? itemsLabel(c) : fileSize(n.size)}</TableCell>
                     <TableCell className="py-2 text-right">{menuFor(n)}</TableCell>
                   </TableRow>
                 )

@@ -149,7 +149,7 @@ export default function Settings() {
         }}
       >
         <SectionHeading title="Profile" description="How your accountant reaches you." />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="s-first">First name</Label>
             <Input id="s-first" autoComplete="given-name" defaultValue={user?.firstName} />
@@ -321,7 +321,7 @@ export default function Settings() {
                 <TableRow key={inv._id}>
                   <TableCell className="font-mono text-xs text-muted-foreground">{inv.number}</TableCell>
                   <TableCell className="font-medium">{inv.description}</TableCell>
-                  <TableCell className="text-right font-medium">{formatMoney(inv.amount - inv.credit)}</TableCell>
+                  <TableCell className="text-right font-medium">{formatMoney(inv.total)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

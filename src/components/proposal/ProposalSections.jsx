@@ -113,7 +113,7 @@ export function PaymentSection({ proposal, method, onMethod, readOnly = false, i
               How would you like to pay?
               {p.requireOnSign && <span className="text-destructive"> *</span>}
             </legend>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {p.methods.map((m) => {
                 const Icon = METHOD_ICON[m] || Banknote
                 const on = method === m

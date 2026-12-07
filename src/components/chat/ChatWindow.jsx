@@ -112,7 +112,7 @@ export default function ChatWindow({
     <div className="flex h-full min-h-0 flex-col">
       {/* Conversation header */}
       <div className="flex items-center gap-3 border-b bg-card px-4 py-3">
-        <Button variant="ghost" size="icon"  onClick={onBack} aria-label="Back to chats">
+        <Button variant="ghost" size="icon" className="md:hidden" onClick={onBack} aria-label="Back to chats">
           <ArrowLeft />
         </Button>
         <Avatar className="h-10 w-10">

@@ -1,3 +1,4 @@
+import { isOpen } from "./billing"
 import { chatsToTodos } from "./chatTodos"
 import { pendingDocActions } from "./folderTree"
 
@@ -12,7 +13,7 @@ export function getPending({ chats = [], invoices = [], proposals = [], organize
     chats: chatsToTodos(chats).sort(
       (a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || b.unread - a.unread
     ),
-    invoices: invoices.filter((i) => i.status !== "Paid"),
+    invoices: invoices.filter(isOpen),
     proposals: proposals.filter((p) => p.status === "Awaiting signature"),
     organizers: organizers.filter((o) => o.status !== "Submitted"),
     documents: documents.filter((d) => d.status === "Requested"),

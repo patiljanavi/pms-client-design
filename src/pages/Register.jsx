@@ -44,6 +44,7 @@ export default function Register() {
 
   return (
     <AuthShell
+      mobileIntro={`${invitation.invitedBy} invited ${invitation.accountName} to the portal. Create your login below.`}
       panel={
         <>
           <p className="text-sm font-bold text-blue-300">You’re invited</p>
@@ -79,7 +80,7 @@ export default function Register() {
       <p className="mt-1.5 text-muted-foreground">Step 1 of 3</p>
 
       <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="firstName">First name</Label>
             <Input id="firstName" autoComplete="given-name" value={form.firstName} onChange={update("firstName")} required />

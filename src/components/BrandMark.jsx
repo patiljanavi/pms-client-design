@@ -1,7 +1,8 @@
 import { APP_NAME } from "../config"
 import { cn } from "../lib/utils"
 
-export default function BrandMark({ small = false, hideNameOnMobile = false }) {
+/** nameClassName overrides when the app name shows (e.g. hide it where the menu needs the room). */
+export default function BrandMark({ small = false, hideNameOnMobile = false, nameClassName }) {
   return (
     <span className="flex items-center gap-3">
       <span
@@ -13,7 +14,7 @@ export default function BrandMark({ small = false, hideNameOnMobile = false }) {
       >
         H
       </span>
-      <span className={cn("font-bold", small ? "text-base" : "text-lg", hideNameOnMobile && "hidden md:inline")}>
+      <span className={cn("whitespace-nowrap font-bold", small ? "text-base" : "text-lg", hideNameOnMobile && "hidden md:inline", nameClassName)}>
         {APP_NAME}
       </span>
     </span>

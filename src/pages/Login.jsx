@@ -29,6 +29,7 @@ export default function Login() {
 
   return (
     <AuthShell
+      mobileIntro="Everything your accountant needs from you, in one place."
       panel={
         <>
           <h2 className="text-4xl font-extrabold leading-tight tracking-tight lg:text-5xl">

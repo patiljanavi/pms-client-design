@@ -223,7 +223,7 @@ export default function ProposalView({ proposal, me, chatPath, onSign, startStep
         </div>
       </div>
 
-      <div className={cn("grid items-start gap-6 print:block", showStepList && "lg:grid-cols-[220px_minmax(0,1fr)]")}>
+      <div className={cn("grid grid-cols-1 items-start gap-6 print:block", showStepList && "lg:grid-cols-[220px_minmax(0,1fr)]")}>
         {/* Left: steps — highlights while you scroll, click to jump */}
         {showStepList && (
           <nav aria-label="Proposal steps" className="print:hidden lg:sticky lg:top-24">

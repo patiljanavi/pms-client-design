@@ -18,7 +18,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen">
       <Header menus={menus} badges={badges} />
-      <main className={fullScreen ? "flex flex-col" : "mx-auto flex max-w-[1240px] flex-col gap-7 px-4 py-9 sm:px-8"}>
+      <main className={fullScreen ? "flex flex-col" : "mx-auto flex max-w-[1240px] flex-col gap-6 px-4 py-6 sm:gap-7 sm:px-8 sm:py-9 2xl:max-w-[1440px]"}>
         {error && (
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             {error}. Check your connection and refresh the page.

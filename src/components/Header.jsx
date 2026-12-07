@@ -1,5 +1,6 @@
-import { NavLink, useNavigate } from "react-router-dom"
-import { LogOut, Moon, Sun, User } from "lucide-react"
+import { useEffect, useState } from "react"
+import { NavLink, useLocation, useNavigate } from "react-router-dom"
+import { LogOut, Menu, Moon, Sun, User, X } from "lucide-react"
 import BrandMark from "./BrandMark"
 import { Avatar, AvatarFallback } from "./ui/avatar"
 import {
@@ -24,6 +25,19 @@ export default function Header({ menus = [], badges = {} }) {
   const { resolvedTheme, setTheme } = useAppearance() || {}
   const isDark = resolvedTheme === "dark"
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  // Close the phone/tablet menu after moving to another page, and on Escape
+  useEffect(() => setMenuOpen(false), [pathname, search])
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false)
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [menuOpen])
+
+  const pendingTotal = Object.values(badges).reduce((s, n) => s + (n || 0), 0)
 
   const handleSignOut = () => {
     logout()
@@ -32,13 +46,29 @@ export default function Header({ menus = [], badges = {} }) {
 
   return (
     <header className="sticky top-0 z-40 bg-navy text-navy-foreground print:hidden">
-      <div className="flex w-full items-center gap-4 px-4 py-3 sm:px-6">
-        <NavLink to="/home" className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-          <BrandMark small hideNameOnMobile />
+      <div className="flex w-full items-center gap-3 px-3 py-3 sm:gap-4 sm:px-6">
+        {/* Phone / tablet / small laptop: menu button */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white xl:hidden"
+        >
+          {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          {!menuOpen && pendingTotal > 0 && (
+            <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-navy" aria-hidden="true" />
+          )}
+        </button>
+
+        <NavLink to="/home" className="min-w-0 shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          {/* name hides between 1280 and 1536px so the full menu fits */}
+          <BrandMark small nameClassName="hidden sm:inline xl:hidden 2xl:inline" />
         </NavLink>
 
-        {/* Desktop menu */}
-        <nav aria-label="Main" className="no-scrollbar hidden min-w-0 flex-1 overflow-x-auto lg:block">
+        {/* Desktop menu (1280px and wider) */}
+        <nav aria-label="Main" className="no-scrollbar relative hidden min-w-0 flex-1 overflow-x-auto xl:block">
           <ul className="flex items-center gap-1">
             {menus.map((menu) => (
               <li key={menu._id?.$oid || menu.path}>
@@ -89,28 +119,37 @@ export default function Header({ menus = [], badges = {} }) {
         </div>
       </div>
 
-      {/* Tablet / phone menu: a sideways-scrolling row of tabs */}
-      <nav aria-label="Main" className="border-t border-white/10 lg:hidden">
-        <ul className="no-scrollbar flex w-full gap-1 overflow-x-auto px-4 py-2 sm:px-6">
-          {menus.map((menu) => (
-            <li key={menu._id?.$oid || menu.path} className="shrink-0">
-              <MenuLink menu={menu} badge={badges[menu.path]} />
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* Phone / tablet menu panel */}
+      {menuOpen && (
+        <>
+          <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => setMenuOpen(false)} className="fixed inset-0 top-16 z-30 cursor-default bg-black/40 xl:hidden" />
+          <nav id="mobile-menu" aria-label="Main" className="absolute inset-x-0 top-full z-40 border-t border-white/10 bg-navy px-3 pb-4 pt-3 shadow-pop sm:px-6 xl:hidden">
+            <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2 md:grid-cols-3">
+              {menus.map((menu) => (
+                <li key={menu._id?.$oid || menu.path}>
+                  <MenuLink menu={menu} badge={badges[menu.path]} large />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 border-t border-white/10 px-3 pt-3 text-sm text-navy-muted sm:hidden">
+              Signed in as <span className="font-medium text-white">{user?.firstName} {user?.lastName}</span> · {user?.account?.name}
+            </p>
+          </nav>
+        </>
+      )}
     </header>
   )
 }
 
-function MenuLink({ menu, badge }) {
+function MenuLink({ menu, badge, large = false }) {
   const Icon = getMenuIcon(menu.icon)
   return (
     <NavLink
       to={menu.path}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+          "relative flex items-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+          large ? "h-12 px-3 text-base" : "px-2.5 py-2 text-sm",
           isActive ? "bg-navy-active text-white" : "text-navy-muted hover:bg-white/5 hover:text-white"
         )
       }
@@ -118,7 +157,7 @@ function MenuLink({ menu, badge }) {
       <Icon className="h-4 w-4" aria-hidden="true" />
       {menu.label}
       {badge ? (
-        <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs font-bold leading-5 text-white">
+        <span className={cn("rounded-full bg-primary px-1.5 text-xs font-bold leading-5 text-white", large ? "ml-auto" : "ml-0.5")}>
           {badge}
           <span className="sr-only"> pending</span>
         </span>

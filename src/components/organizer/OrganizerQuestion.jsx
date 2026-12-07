@@ -168,7 +168,7 @@ function ReadOnlyAnswer({ q, value, label }) {
   else answer = value
 
   return (
-    <div className="grid gap-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6">
+    <div className="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="min-w-0 text-sm font-medium text-foreground">{answer}</dd>
     </div>

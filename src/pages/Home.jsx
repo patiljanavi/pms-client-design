@@ -10,6 +10,7 @@ import { useData } from "../context/DataContext"
 import { chatLink } from "../lib/chatTodos"
 import { formatDate, isDueThisWeek, relativeDue } from "../lib/dates"
 import { firstUnanswered, organizerResumeLink, slotSectionTitle } from "../lib/organizer"
+import { invoiceBalance } from "../lib/billing"
 import { getPending } from "../lib/pending"
 import { proposalActionLink } from "../lib/proposal"
 import { cn, formatMoney } from "../lib/utils"
@@ -49,7 +50,7 @@ export default function Home() {
   const pending = getPending(data)
 
   const unread = chats.reduce((sum, c) => sum + (c.unread || 0), 0)
-  const amountDue = pending.invoices.reduce((sum, i) => sum + i.amount - i.credit, 0)
+  const amountDue = pending.invoices.reduce((sum, i) => sum + invoiceBalance(i), 0)
   const organizer = pending.organizers[0]
 
   const total = Object.values(pending).reduce((sum, list) => sum + list.length, 0)
@@ -104,7 +105,7 @@ export default function Home() {
             <a
               key={s.key}
               href={`#section-${s.key}`}
-              className="flex flex-col gap-3 rounded-xl border bg-card p-5 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 transition-colors sm:p-5 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-2.5 text-sm text-muted-foreground">
                 <span className={cn("flex h-8 w-8 items-center justify-center rounded-lg", tile)} aria-hidden="true">
@@ -112,17 +113,17 @@ export default function Home() {
                 </span>
                 {label}
               </span>
-              <span className="text-2xl font-extrabold tabular-nums">
+              <span className="flex flex-wrap items-baseline gap-x-2 text-xl font-extrabold tabular-nums sm:text-2xl">
                 {s.value}
-                <span className="ml-2 text-sm font-medium text-muted-foreground">{s.extra}</span>
+                <span className="text-sm font-medium text-muted-foreground">{s.extra}</span>
               </span>
             </a>
           )
         })}
       </nav>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="grid min-w-0 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid grid-cols-1 min-w-0 gap-6 md:grid-cols-2">
           {/* Chats — full width */}
           <Section category="chats" count={pending.chats.length} countLabel="waiting on you" empty="No unread messages or open chat tasks." className="md:col-span-2">
             {pending.chats.map((c) => {
@@ -171,14 +172,14 @@ export default function Home() {
                   meta={
                     <>
                       <DueText date={inv.dueDate} />
-                      {inv.credit > 0 && ` · ${formatMoney(inv.credit)} credit applied`}
+                      {inv.amountPaid > 0 && ` · ${formatMoney(inv.amountPaid)} already paid`}
                     </>
                   }
                 />
                 <div className="flex items-center gap-3">
-                  <span className="font-bold tabular-nums">{formatMoney(inv.amount - inv.credit)}</span>
+                  <span className="font-bold tabular-nums">{formatMoney(invoiceBalance(inv))}</span>
                   <Button asChild variant="outline" size="sm">
-                    <Link to="/billing">Pay</Link>
+                    <Link to={`/billing?invoice=${inv._id}`}>Pay</Link>
                   </Button>
                 </div>
               </Row>
@@ -301,7 +302,7 @@ function Section({ category, count, countLabel, empty, className, children }) {
   const headingId = `section-${category}-title`
   return (
     <section id={`section-${category}`} aria-labelledby={headingId} className={cn("scroll-mt-24 rounded-xl border bg-card", className)}>
-      <div className="flex items-center gap-3 border-b px-5 py-4">
+      <div className="flex items-center gap-3 border-b px-4 py-4 sm:px-5">
         <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", tile)} aria-hidden="true">
           <Icon className="h-[18px] w-[18px]" />
         </span>
@@ -332,7 +333,7 @@ function Section({ category, count, countLabel, empty, className, children }) {
 }
 
 function Row({ children }) {
-  return <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border/60 px-5 py-4 last:border-0">{children}</li>
+  return <li className="flex flex-wrap items-start gap-x-4 gap-y-3 border-b border-border/60 px-4 py-4 last:border-0 sm:items-center sm:px-5">{children}</li>
 }
 
 function RowText({ title, quote, meta }) {
