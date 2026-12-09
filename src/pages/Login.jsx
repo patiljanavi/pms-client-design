@@ -23,8 +23,11 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitting(true)
-    await login({ email, password, remember })
-    navigate(location.state?.from?.pathname || HOME_PATH, { replace: true })
+    const signedIn = await login({ email, password, remember })
+    const from = location.state?.from
+    // Several accounts on this email → choose one first
+    if (!signedIn.account) navigate("/select-account", { replace: true, state: { from } })
+    else navigate(from?.pathname || HOME_PATH, { replace: true })
   }
 
   return (

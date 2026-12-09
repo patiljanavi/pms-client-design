@@ -6,10 +6,7 @@ export const clientUser = {
   email: "grace@okaforholdings.com",
   initials: "GO",
   phone: "(555) 014-2290",
-  account: {
-    _id: "6877700101bec95e479eb101",
-    name: "Okafor Holdings",
-  },
+  // accounts / account are set at sign-in from the email (see data/accounts and AuthContext)
 }
 
 export const assignedAccountant = {
@@ -23,6 +20,7 @@ export const assignedAccountant = {
 /** Shown on Register: who invited this client. */
 export const invitation = {
   invitedBy: "Ava Thompson",
+  accountId: "6877700101bec95e479eb101", // the account the invitation is for (opened first by default)
   accountName: "Okafor Holdings",
   email: "grace@okaforholdings.com",
   firstName: "Grace",

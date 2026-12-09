@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 import { Check, Monitor, Moon, RotateCcw, Sun } from "lucide-react"
+import AccountList, { AccountAvatar } from "../components/accounts/AccountList"
+import { useSwitchAccount } from "../components/accounts/useSwitchAccount"
 import { PageHeader, SectionHeading } from "../components/page"
 import { Avatar, AvatarFallback } from "../components/ui/avatar"
 import { Badge } from "../components/ui/badge"
@@ -98,6 +100,13 @@ const panel = "flex flex-col gap-5 rounded-xl border bg-card p-5 shadow-card sm:
 
 export default function Settings() {
   const { user } = useAuth()
+  const switchTo = useSwitchAccount()
+  const { pendingByAccount = {} } = useData()
+
+  // "Manage accounts" in the header links to #accounts
+  useEffect(() => {
+    if (window.location.hash === "#accounts") document.getElementById("accounts")?.scrollIntoView({ block: "start" })
+  }, [])
   const { notificationSettings = {}, invoices = [] } = useData()
   const { fontId, font, setFont, tabular, setTabular, theme, resolvedTheme, setTheme, reset } = useAppearance()
   const [reminders, setReminders] = useState(notificationSettings)
@@ -170,14 +179,32 @@ export default function Settings() {
             <Input id="s-phone" type="tel" autoComplete="tel" defaultValue={user?.phone} />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="s-company">Company</Label>
-            <Input id="s-company" readOnly value={user?.account?.name || ""} />
+            <Label htmlFor="s-company">Current account</Label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2">
+                <AccountAvatar account={user?.account} size="sm" />
+              </span>
+              <Input id="s-company" readOnly value={user?.account ? `${user.account.name} · ${user.account.type}` : ""} className="pl-11" />
+            </div>
           </div>
         </div>
         <div>
           <Button type="submit">Save profile</Button>
         </div>
       </form>
+
+      {/* Accounts on this email */}
+      <section id="accounts" className={cn(panel, "scroll-mt-24")}>
+        <SectionHeading
+          title="Your accounts"
+          description={
+            (user?.accounts?.length || 0) > 1
+              ? `${user.email} can open ${user.accounts.length} accounts. Each keeps its own documents, chats, organizers, proposals and invoices.`
+              : `${user?.email} has one account.`
+          }
+        />
+        <AccountList accounts={user?.accounts || []} currentId={user?.account?._id} pending={pendingByAccount} onChoose={(id) => switchTo(id, { to: "/home" })} mode="manage" />
+      </section>
 
       {/* Reminders */}
       <section className={panel}>

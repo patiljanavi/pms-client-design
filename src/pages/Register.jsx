@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import AccountList from "../components/accounts/AccountList"
 import AuthShell from "../components/AuthShell"
 import { Button } from "../components/ui/button"
 import { Checkbox } from "../components/ui/checkbox"
@@ -7,6 +8,7 @@ import { Input } from "../components/ui/input"
 import { Label } from "../components/ui/label"
 import { useAuth } from "../context/AuthContext"
 import { invitation } from "../data/clientProfile"
+import { accountsForEmail } from "../data/accounts"
 import { HOME_PATH } from "../config"
 import { cn } from "../lib/utils"
 
@@ -34,11 +36,17 @@ export default function Register() {
   const [agreed, setAgreed] = useState(false)
   const score = passwordScore(form.password)
 
+  // Every account this email can open; the invited one is opened first unless they pick another
+  const accounts = accountsForEmail(invitation.email)
+  const [firstAccount, setFirstAccount] = useState(
+    accounts.some((a) => a._id === invitation.accountId) ? invitation.accountId : accounts[0]?._id
+  )
+
   const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    await register({ ...form, email: invitation.email })
+    await register({ ...form, email: invitation.email, accountId: firstAccount })
     navigate(HOME_PATH, { replace: true })
   }
 
@@ -97,6 +105,15 @@ export default function Register() {
             From your invitation — can’t be changed here.
           </p>
         </div>
+        {accounts.length > 1 && (
+          <fieldset className="space-y-2.5 rounded-xl border bg-subtle/60 p-4">
+            <legend className="px-1 text-sm font-semibold">Accounts on this email</legend>
+            <p className="-mt-1 text-sm text-muted-foreground">
+              {invitation.email} can open {accounts.length} accounts. Choose one to open first — you can switch any time after signing up.
+            </p>
+            <AccountList accounts={accounts} selectedId={firstAccount} onChoose={setFirstAccount} mode="radio" radioName="first-account" />
+          </fieldset>
+        )}
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <Input

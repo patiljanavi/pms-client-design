@@ -8,7 +8,7 @@ const opts = (id, list) => list.map((text, i) => ({ id: `${id}-${i}`, text }))
 const when = (questionId, value) => ({ conditional: true, conditions: [{ questionId, value }] })
 
 /** Question sections, in the same shape as the admin organizer templates. */
-const TAX_ORGANIZER_SECTIONS = [
+export const TAX_ORGANIZER_SECTIONS = [
   {
     id: "s-personal",
     text: "Personal information",

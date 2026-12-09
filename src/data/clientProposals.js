@@ -11,7 +11,7 @@ const jonas = { name: "Jonas Berg", role: "Bookkeeper", initials: "JB" }
 
 const row = (id, service, description, quantity, rate, tax = 0) => ({ id, service, description, quantity, rate, tax })
 
-const STANDARD_TERMS = `
+export const STANDARD_TERMS = `
 <h3>1. Scope of work</h3>
 <p>We will prepare the services listed in this proposal using information you provide. We are not responsible for errors that come from incomplete or inaccurate information.</p>
 <h3>2. Your responsibilities</h3>

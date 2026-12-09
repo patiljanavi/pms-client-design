@@ -13,6 +13,7 @@ import Organizers from "./pages/organizers/Organizers"
 import Placeholder from "./pages/Placeholder"
 import ProposalsEls from "./pages/proposals/ProposalsEls"
 import Register from "./pages/Register"
+import SelectAccount from "./pages/SelectAccount"
 import Settings from "./pages/Settings"
 
 /**
@@ -40,6 +41,7 @@ function PortalRoutes() {
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/select-account" element={<SelectAccount />} />
       <Route path="/signup" element={<Navigate to="/register" replace />} />
 
       <Route
